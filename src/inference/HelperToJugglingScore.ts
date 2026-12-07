@@ -67,6 +67,7 @@ export function createJugglingScoreFromHelper(
     const ballUserIDs = new Map<string, string>();
     const ballGeneratedIDs = new Map<string, string>();
     const ballTemplateNames = new Set<string>();
+    const jugglerNames = new Set<string>();
 
     // Gather template names and check is they are unique.
     for (const { name } of score.ballTemplates) {
@@ -102,11 +103,30 @@ export function createJugglingScoreFromHelper(
         }
     }
 
+    // Gather all juggler names
+    for (const juggler of score.jugglers ?? []) {
+        if (juggler.name !== undefined) {
+            jugglerNames.add(juggler.name);
+        }
+    }
+
     // 2. Iterate over jugglers to generate missing IDs
+
+    function createJugglerName(jugglerNames: Set<string>) {
+        let idx = 0;
+        let name: string;
+        do {
+            name = "NoName" + idx.toString();
+            idx++;
+        } while (jugglerNames.has(name));
+        jugglerNames.add(name);
+        return name;
+    }
+
     for (const juggler of score.jugglers) {
         // Add object to new Score.
         const newJuggler: ElementOf<JugglingScore["jugglers"]> = {
-            name: juggler.name,
+            name: juggler.name ?? createJugglerName(jugglerNames),
             ballsHeldAtStart: [[], []],
             beatReference: {
                 jugglerBeat: juggler.beatReference?.jugglerBeat ?? 0,
@@ -128,7 +148,7 @@ export function createJugglingScoreFromHelper(
                     } else {
                         ballID = createBallID(
                             ball.name,
-                            juggler.name,
+                            newJuggler.name,
                             ballTemplateNames,
                             ballUserIDs,
                             ballGeneratedIDs

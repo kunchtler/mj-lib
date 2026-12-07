@@ -24,7 +24,7 @@ export type JugglingScoreHelper = {
         soundOnToss?: BallSoundDescription;
     }[];
     jugglers: {
-        name: string;
+        name?: string;
         ballsHeldAtStart?: [(BallDescription | undefined)[], (BallDescription | undefined)[]];
         beatReference?: Partial<JugglerBeatReference>;
         jugglingPhrases?: JugglingPhrase[];
