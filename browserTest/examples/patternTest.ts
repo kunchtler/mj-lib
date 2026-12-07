@@ -1,6 +1,6 @@
-import { JSONJugglingScore } from "../inference/PerformanceDescription";
-import { JSONJugglingScoreToModel } from "../model";
-import { FracTimedErrorLogger, TimedErrorLogger } from "../utils";
+import { JSONJugglingScore } from "../../src/inference/PerformanceDescription";
+import { JSONJugglingScoreToModel } from "../../src/model";
+import { FracTimedErrorLogger, TimedErrorLogger } from "../../src/utils";
 
 // Simple test with two phrases.
 // Test L / R modifier.

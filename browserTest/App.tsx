@@ -7,7 +7,8 @@ import styles from "./simulator.module.css";
 import { LineMaterial } from "three/examples/jsm/Addons.js";
 import { Wrapper } from "../src/react/Performance";
 import { BodyMesh, Clock } from "../src";
-import { patternRhythm as pattern } from "./pattern";
+// import { patternACDLL as pattern } from "./pattern";
+import pattern from "./patterns/bachPreludeDoMajeur"
 extend(LineMaterial);
 //TODO : styles ?
 //TODO : clock optional for performance ?
@@ -16,7 +17,7 @@ extend(LineMaterial);
 
 // Fill in the model's positional info
 // TODO : Have that info better propagated when reworking of info propagates from the inference.
-const clock = new Clock();
+const clock = new Clock({ playbackRate: 0.8 });
 
 export function App() {
     return (
@@ -38,24 +39,24 @@ function CanvasContents({ clock }: { clock: Clock }) {
         return state.scene;
     });
 
-    useEffect(() => {
-        // cubic Bézier
-        const radius = 2;
-        const curve = new THREE.CubicBezierCurve3(
-            new THREE.Vector3(1, 2, radius * 2), // start
-            new THREE.Vector3(1, 2 - (4 / 3) * radius, radius * 2 - 3), // control‑1
-            new THREE.Vector3(-3, 2 - (4 / 3) * radius, 0), // control‑2
-            new THREE.Vector3(1, 2, 0) // end
-        );
-        const points = curve.getPoints(50);
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        const material = new THREE.LineBasicMaterial({ color: 0xff0000 });
-        const line = new THREE.Line(geometry, material);
-        scene.add(line);
-        return () => {
-            scene.remove(line);
-        };
-    });
+    // useEffect(() => {
+    //     // cubic Bézier
+    //     const radius = 2;
+    //     const curve = new THREE.CubicBezierCurve3(
+    //         new THREE.Vector3(1, 2, radius * 2), // start
+    //         new THREE.Vector3(1, 2 - (4 / 3) * radius, radius * 2 - 3), // control‑1
+    //         new THREE.Vector3(-3, 2 - (4 / 3) * radius, 0), // control‑2
+    //         new THREE.Vector3(1, 2, 0) // end
+    //     );
+    //     const points = curve.getPoints(50);
+    //     const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    //     const material = new THREE.LineBasicMaterial({ color: 0xff0000 });
+    //     const line = new THREE.Line(geometry, material);
+    //     scene.add(line);
+    //     return () => {
+    //         scene.remove(line);
+    //     };
+    // });
 
     return (
         <>
@@ -66,8 +67,8 @@ function CanvasContents({ clock }: { clock: Clock }) {
             <OrbitControls enableDamping={false} target={[0, 0, 0]} />
             <ambientLight args={[0xfefded, 2]} />
             <directionalLight args={[0xfefded, 1]} />
-            <axesHelper args={[1.5]} position={[0, 0.01, 0]} />
-            <gridHelper args={[30, 30]} />
+            {/* <axesHelper args={[1.5]} position={[0, 0.01, 0]} /> */}
+            {/* <gridHelper args={[30, 30]} /> */}
             <Wrapper clock={clock} listener={listener} descriptionHelper={pattern} />
         </>
     );

@@ -25,14 +25,18 @@
     "noUncheckedSideEffectImports": true
   },
   "include": [
-    "src",
-    "notes/siteswap",
-    "browserTest",
-    "vite.config.ts",
-    "eslint.config.ts"
+      "src",
+      "notes/siteswap",
+      "browserTest",
+      // "vite.config.ts",
+      "eslint.config.ts"
   ],
   "exclude": [
-    "src/legacySimulator",
-    "notes",
+      "src/legacySimulator",
+      "notes",
+      "browserTest",
+      "src/utils/Alerts.ts",
+      "src/utils/AlertsTimeline.ts",
+      "vite.config.ts"
   ]
 }
