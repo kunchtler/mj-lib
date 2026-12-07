@@ -3,7 +3,7 @@
 // TODO : Find a way to remove those warnings.
 // See : https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Clock } from "../src";
+import { Clock } from "musicaljuggling";
 import { ActionIcon, Group, Slider, Text } from "@mantine/core";
 import { IconPlayerPauseFilled, IconPlayerPlayFilled, IconRotate } from "@tabler/icons-react";
 import { set } from "immutable";

@@ -6,7 +6,7 @@ import {
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Ref, useEffect, useRef, useState } from "react";
-import { CustomThreePositionalAudio } from "../src";
+import { CustomThreePositionalAudio } from "musicaljuggling";
 import * as THREE from "three";
 
 export function App() {

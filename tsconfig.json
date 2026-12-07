@@ -1,6 +1,11 @@
 // The TS config used by VSCode : We want everything to be typed.
 {
     "extends": "./tsconfig.build.json",
+    "compilerOptions": {
+        "paths": {
+            "musicaljuggling": ["./src"]
+        }
+    },
     "include": ["src", "browserTest", "eslint.config.ts"],
     "exclude": [
         "src/legacySimulator",

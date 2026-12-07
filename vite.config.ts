@@ -5,6 +5,7 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { PluginOptions } from "babel-plugin-react-compiler";
 import { externalizeDeps } from "vite-plugin-externalize-deps";
+import { fileURLToPath } from "node:url";
 
 const assetsDir = "src/assets/";
 const ReactCompilerConfig: Partial<PluginOptions> = {
@@ -70,7 +71,8 @@ export default defineConfig((config) => {
         ],
         resolve: {
             alias: {
-                "@tabler/icons-react": "@tabler/icons-react/dist/esm/icons/index.mjs"
+                "@tabler/icons-react": "@tabler/icons-react/dist/esm/icons/index.mjs",
+                musicaljuggling: fileURLToPath(new URL("./src", import.meta.url))
             }
         }
     };
