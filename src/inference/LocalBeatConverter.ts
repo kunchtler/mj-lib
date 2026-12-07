@@ -489,7 +489,7 @@ function makeGlobalBeat(
     } else if (globalBeat.type === "byGlobalBarBeat") {
         return globalBeatConverter.convertBarBeatToAbsoluteBeat({
             bar: globalBeat.bar,
-            beat: new Fraction(globalBeat.beatInBar)
+            beat: new Fraction(globalBeat.beatInBar ?? 0)
         });
     } else {
         return globalBeatConverter.convertSecondsToAbsoluteBeat(new Fraction(globalBeat.seconds));

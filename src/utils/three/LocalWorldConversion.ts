@@ -60,5 +60,5 @@ export function upVectorFromRotation(rot: Euler) {
 }
 
 export function upVector(obj: Object3D) {
-    return localToWorldVector();
+    return localToWorldVector(new Vector3(0, 1, 0), obj);
 }

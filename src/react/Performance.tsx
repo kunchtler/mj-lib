@@ -293,13 +293,27 @@ function Ball({
             // key={id}
             color={meshInfo.color}
             radius={meshInfo.radius}
-            ref={updateMapRef(ballsRef, id, (ball, node) => {
+            ref={updateMapRef<
+                THREE.Mesh,
+                string,
+                {
+                    mesh: THREE.Mesh;
+                    audio: THREE.PositionalAudio;
+                }
+            >(ballsRef, id, (ball, node) => {
                 ball.mesh = node;
             })}
         >
             <positionalAudio
-                args={[listener]}
-                ref={updateMapRef(ballsRef, id, (ball, node) => {
+                args={[listener] as [THREE.AudioListener]}
+                ref={updateMapRef<
+                    THREE.PositionalAudio,
+                    string,
+                    {
+                        mesh: THREE.Mesh;
+                        audio: THREE.PositionalAudio;
+                    }
+                >(ballsRef, id, (ball, node) => {
                     ball.audio = node;
                 })}
             />
@@ -338,20 +352,44 @@ function Juggler({
             <BodyMesh
                 {...bodyMeshInfo}
                 ref={
-                    updateMapRef(jugglersRef, name, (juggler, node) => {
+                    updateMapRef<
+                        THREE.Mesh,
+                        string,
+                        {
+                            leftHandMesh: THREE.Mesh;
+                            rightHandMesh: THREE.Mesh;
+                            bodyMesh: THREE.Mesh;
+                        }
+                    >(jugglersRef, name, (juggler, node) => {
                         juggler.bodyMesh = node;
                     }) //TODO : Not needed anymore, remove ?
                 }
             />
             <HandRectMesh
                 {...rightHandMeshInfo}
-                ref={updateMapRef(jugglersRef, name, (juggler, node) => {
+                ref={updateMapRef<
+                    THREE.Mesh,
+                    string,
+                    {
+                        leftHandMesh: THREE.Mesh;
+                        rightHandMesh: THREE.Mesh;
+                        bodyMesh: THREE.Mesh;
+                    }
+                >(jugglersRef, name, (juggler, node) => {
                     juggler.rightHandMesh = node;
                 })}
             />
             <HandRectMesh
                 {...leftHandMeshInfo}
-                ref={updateMapRef(jugglersRef, name, (juggler, node) => {
+                ref={updateMapRef<
+                    THREE.Mesh,
+                    string,
+                    {
+                        leftHandMesh: THREE.Mesh;
+                        rightHandMesh: THREE.Mesh;
+                        bodyMesh: THREE.Mesh;
+                    }
+                >(jugglersRef, name, (juggler, node) => {
                     juggler.leftHandMesh = node;
                 })}
             />

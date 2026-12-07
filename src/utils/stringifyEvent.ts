@@ -1,10 +1,8 @@
 // Printing functions for events.
 import Fraction from "fraction.js";
 import { ParserTossMode } from "../parser/MusicalSiteswap";
-import { Hands, LocType, SymbolicTimeline, TossMode } from "../inference/Scheduler";
-import { ScoreConverter } from "../inference/ScoreConverter";
+import { Hands, LocType, SymbolicEvent, TossMode } from "../inference/Scheduler";
 import { BallID, JugglerState } from "../inference/Scheduler";
-import { TossEvent } from "../model";
 
 type TossType = {
     from: {
@@ -99,15 +97,14 @@ type TossType = {
 //     return text;
 // }
 
-export function stringifyEvent(ev: SymbolicTimeline<Fraction>, writeTitle = true): string {
-    let text = writeTitle ? `Event Beat ${ev.beat}:\n` : "";
-    text += `  Tempo: ${stringifyFraction(ev.tempo)}\n`;
+export function stringifyEvent(ev: SymbolicEvent<Fraction>, writeTitle = true): string {
+    let text = writeTitle ? `Event Beat ${ev.globalBeat}:\n` : "";
     if (ev.setup !== undefined) {
         text += "  Ball changes:\n";
-        for (const move of ev.setup) {
+        for (const move of ev.setup.moves) {
             text += `    Ball ${move.id} `;
             if (move.from.type === "held") {
-                text += `in ${move.from.handIdx === 0 ? "right" : "left"} hand (position ${move.from.ballIdx})`;
+                text += `in ${move.from.handIdx === 0 ? "right" : "left"} hand (position ${move.from.spotIdx})`;
             } else if (move.from.type === "onTableSpot") {
                 text += `on table (spot ${move.from.spotName})`;
             } else {
@@ -116,7 +113,7 @@ export function stringifyEvent(ev: SymbolicTimeline<Fraction>, writeTitle = true
 
             text += ` goes to `;
             if (move.to.type === "held") {
-                text += `${move.to.handIdx === 0 ? "right" : "left"} hand (position ${move.to.ballIdx})`;
+                text += `${move.to.handIdx === 0 ? "right" : "left"} hand (position ${move.to.spotIdx})`;
             } else if (move.to.type === "onTableSpot") {
                 text += `table (spot ${move.to.spotName})`;
             } else {
@@ -125,8 +122,8 @@ export function stringifyEvent(ev: SymbolicTimeline<Fraction>, writeTitle = true
             text += ".\n";
         }
     }
-    if (ev.tosses.length > 0) {
-        text += "  " + indentString(stringifyTosses(ev.tosses), 2, false);
+    if (ev.tosses?.info !== undefined && ev.tosses.info.length > 0) {
+        text += "  " + indentString(stringifyTosses(ev.tosses.info), 2, false);
     }
     return text;
 }
@@ -239,13 +236,13 @@ export function stringifyToss(toss: TossType): string {
         text += "Ball";
     }
     if (toss.mode === undefined) {
-        text += "";
+        /* empty */
     } else if (toss.mode.type === "Height") {
         text += ` tossed at height ${toss.mode.height}`;
     } else if (toss.mode.type === "AbsBeat" || toss.mode.type === "Beat") {
         text += ` tossed to beat ${stringifyFraction(toss.mode.beat)}`;
     } else if (toss.mode.type === "AbsMeasureBeat") {
-        const [measure, beat] = toss.mode.measureBeat;
+        const { bar: measure, beat } = toss.mode.measureBeat;
         text += ` tossed to measure ${measure} beat ${stringifyFraction(beat)}`;
     } else {
         text += ` tossed to be caught in ${stringifyFraction(toss.mode.beat)} beats`;
@@ -357,7 +354,7 @@ export function stringifyState(
 export function stringifyStateEvent(
     beat: Fraction,
     state?: JugglerState,
-    ev?: SymbolicTimeline<Fraction>
+    ev?: SymbolicEvent<Fraction>
 ): string {
     let text = `On beat ${beat.toString()}:\n`;
     if (state === undefined && ev === undefined) {

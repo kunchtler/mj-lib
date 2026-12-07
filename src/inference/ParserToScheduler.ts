@@ -108,7 +108,7 @@ export function formatJugglerPhrasesForScheduler(
                 } else if (ev.startTime.type === "byGlobalBarBeat") {
                     globalBeat = globalBeatConverter.convertBarBeatToAbsoluteBeat({
                         bar: ev.startTime.bar,
-                        beat: new Fraction(ev.startTime.beatInBar)
+                        beat: new Fraction(ev.startTime.beatInBar ?? new Fraction(0))
                     });
                 } else {
                     globalBeat = globalBeatConverter.convertSecondsToAbsoluteBeat(
