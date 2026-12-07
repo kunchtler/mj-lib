@@ -5,8 +5,7 @@ import * as THREE from "three";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import styles from "./simulator.module.css";
 import { LineMaterial } from "three/examples/jsm/Addons.js";
-import { Wrapper } from "../src/react/Performance";
-import { BodyMesh, Clock } from "../src";
+import { Wrapper, BodyMesh, Clock } from "musicaljuggling";
 // import { patternACDLL as pattern } from "./pattern";
 import pattern from "./patterns/bachPreludeDoMajeur"
 extend(LineMaterial);
