@@ -403,11 +403,14 @@ export class HandModel {
 
         const prevControl = prevVel.multiplyScalar((nextTime - prevTime) / 3);
         const nextControl = nextVel.multiplyScalar((nextTime - prevTime) / 3);
-        if (prevControl.length() >= (4 / 3) * Math.PI) {
-            prevControl.normalize().multiplyScalar((4 / 3) * Math.PI);
-        }
-        if (nextControl.length() >= (4 / 3) * Math.PI) {
-            nextControl.normalize().multiplyScalar((4 / 3) * Math.PI);
+        for (const control of [prevControl, nextControl]) {
+            if (control.length() >= (4 / 3) * Math.PI) {
+                control.normalize().multiplyScalar((4 / 3) * Math.PI);
+            }
+            if (Math.abs(control.z) >= (1 / 10) * Math.PI) {
+                console.log("a");
+                control.setZ(((Math.sign(control.z) * 1) / 10) * Math.PI);
+            }
         }
 
         const spline = new CubicBezierCurve3(
@@ -598,7 +601,7 @@ export class HandModel {
         //     (3 * new Vector3(...spline.v1).sub(spline.v0).length());
         // const mappedTime = remapTime(d0, d1, time - prevTime / prevTime - nextTime);
         // const position = spline.getPoint(mappedTime);
-        const position = spline.getPointAt((time - prevTime) / (nextTime - prevTime));
+        const position = spline.getPoint((time - prevTime) / (nextTime - prevTime));
         const rotation = this.interpolateRotation(prevTime, prevRot, nextTime, nextRot, time); // TODO : CHANGE OR MODIFY (currently unused).
         return { position, rotation };
     }
