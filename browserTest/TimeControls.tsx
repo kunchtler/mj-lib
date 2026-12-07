@@ -149,6 +149,11 @@ export function TimeControls({ clock }: { clock: Clock }) {
         setStatusBeforeSliderChange(undefined);
     }
 
+    function onPlaybackRateChange(value: number) {
+        setPlaybackRate(value);
+        clock.setPlaybackRate(value);
+    }
+
     let icon: ReactNode;
     if (status === "playing") {
         icon = <IconPlayerPauseFilled />;
@@ -172,6 +177,15 @@ export function TimeControls({ clock }: { clock: Clock }) {
                 label={formatTime(time, undefined, true)}
             ></Slider>
             <Text>{`${formatTime(time, undefined, true)} / ${formatTime(bounds[1], undefined, true)}`}</Text>
+            <Slider
+                min={0.1}
+                max={1.0}
+                step={0.1}
+                value={playbackRate}
+                onChange={onPlaybackRateChange}
+                flex="0.1"
+            ></Slider>
+            <Text>{`x${playbackRate.toFixed(1)}`}</Text>
         </Group>
     );
 }
