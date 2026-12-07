@@ -41,7 +41,7 @@
   },
   "scripts": {
     "dev": "vite --port 8080",
-    "build": "tsc && vite build",
+    "build": "tsc -p tsconfig.build.json && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier . --write",
@@ -90,6 +90,7 @@
     "@react-three/uikit": "^0.8.19",
     "@react-three/xr": "^6.6.17",
     "@tabler/icons-react": "^3.31.0",
+    "@types/node": "^26.6.11",
     "antlr4": "^4.13.2",
     "bezier-easing": "^3.0.0",
     "fraction.js": "^5.2.1",

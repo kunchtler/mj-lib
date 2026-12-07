@@ -13,7 +13,6 @@ const ReactCompilerConfig: Partial<PluginOptions> = {
     // },
 };
 export default defineConfig((config) => {
-    // console.log(config);
     return {
         base: "",
         // server: { https: { key: "./musjugvr.key", cert: "./musjugvr.crt" } },
@@ -56,7 +55,11 @@ export default defineConfig((config) => {
                     ]
                 }
             }),
-            dts({ include: "src/" /*, rollupTypes: true*/ }),
+            dts({
+                include: "src/",
+                tsconfigPath: "tsconfig.build.json"
+                /*, rollupTypes: true*/
+            }),
             libAssetsPlugin({
                 name: "[name].[ext]",
                 outputPath: (url, resourcePath) => {
