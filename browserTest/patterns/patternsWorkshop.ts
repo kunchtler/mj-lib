@@ -1,4 +1,4 @@
-import { PerformanceDescriptionHelper } from "../../src/inference/PerformanceDescriptionHelpers";
+import { PerformanceDescriptionHelper } from "musicaljuggling";
 import { ballTemplates } from "./defaults";
 
 export const patternPass: PerformanceDescriptionHelper = {

@@ -1,4 +1,4 @@
-import { PerformanceDescriptionHelper } from "../../src/inference/PerformanceDescriptionHelpers";
+import { PerformanceDescriptionHelper } from "musicaljuggling";
 
 export const ballTemplates: PerformanceDescriptionHelper["ballTemplates"] = [
     { name: "La,", color: "deepskyblue", soundOnCatch: { name: "La3" } },
