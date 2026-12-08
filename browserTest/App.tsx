@@ -1,13 +1,13 @@
 import { Canvas, extend, useThree } from "@react-three/fiber";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TimeControls } from "./TimeControls";
 import * as THREE from "three";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import styles from "./simulator.module.css";
 import { LineMaterial } from "three/examples/jsm/Addons.js";
-import { Wrapper, BodyMesh, Clock } from "musicaljuggling";
+import { Wrapper, Clock } from "musicaljuggling";
 // import { patternACDLL as pattern } from "./pattern";
-import pattern from "./patterns/bachPreludeDoMajeur"
+import { pattern } from "./patterns/workshop/patternsWorkshop";
 extend(LineMaterial);
 //TODO : styles ?
 //TODO : clock optional for performance ?
@@ -66,8 +66,8 @@ function CanvasContents({ clock }: { clock: Clock }) {
             <OrbitControls enableDamping={false} target={[0, 0, 0]} />
             <ambientLight args={[0xfefded, 2]} />
             <directionalLight args={[0xfefded, 1]} />
-            {/* <axesHelper args={[1.5]} position={[0, 0.01, 0]} /> */}
-            {/* <gridHelper args={[30, 30]} /> */}
+            <axesHelper args={[1.5]} position={[0, 0.01, 0]} />
+            <gridHelper args={[30, 30]} />
             <Wrapper clock={clock} listener={listener} descriptionHelper={pattern} />
         </>
     );
