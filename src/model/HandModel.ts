@@ -12,7 +12,7 @@ import {
 } from "./ThreeSyncedProperty";
 import { MapCallbacks } from "./MapCallbacks";
 import { getLastInsertedKey } from "../utils/Operations";
-import { changePositionCoordinateSystem, V3ADD, V3SUB } from "../utils";
+import { changePositionCoordinateSystem, V3ADD, V3SUB, worldToLocalVector } from "../utils";
 import { JugglerModel } from "./JugglerModel";
 import { ballVelocityAtCatch, ballVelocityAtToss } from "./BallPhysics";
 import { BallEvent } from "./timelines/BallTimeline";
@@ -334,7 +334,7 @@ export class HandModel {
         // }
     }
 
-    velocityAtEvent(evTime: number | null, ev: HandEvent[] | HandEvent | null): Vector3 {
+    localVelocityAtEvent(evTime: number | null, ev: HandEvent[] | HandEvent | null): Vector3 {
         if (ev === null || evTime === null) {
             return new Vector3(0, 0, 0);
         } else if (Array.isArray(ev)) {
@@ -342,7 +342,7 @@ export class HandModel {
             if (ev.length === 0) {
                 return new Vector3(0, 0, 0);
             }
-            return this.velocityAtEvent(evTime, ev[ev.length - 1]);
+            return this.localVelocityAtEvent(evTime, ev[ev.length - 1]);
         } else if (ev.type === "toss" || ev.type === "catch") {
             const ballModel = this.performance.getSurely().balls.getSurely(ev.ballID);
             let tossEv: BallEvent | null;
@@ -364,9 +364,11 @@ export class HandModel {
                 return new Vector3(0, 0, 0);
             }
             if (ev.type === "toss") {
-                return ballVelocityAtToss(tossPos, tossTime, catchPos, catchTime);
+                const globalVelocity = ballVelocityAtToss(tossPos, tossTime, catchPos, catchTime);
+                return worldToLocalVector(globalVelocity, this._dummyObject.get());
             } else {
-                return ballVelocityAtCatch(tossPos, tossTime, catchPos, catchTime);
+                const globalVelocity = ballVelocityAtCatch(tossPos, tossTime, catchPos, catchTime);
+                return worldToLocalVector(globalVelocity, this._dummyObject.get());
             }
         } else {
             // The hands come at a stop when exchanging a ball with the other hand ot the table.
@@ -578,8 +580,8 @@ export class HandModel {
 
         // Compute the velocity at those events
         // Note : if a ball is caught / tossed, it may depend on the balls velocity.
-        const prevVel = this.velocityAtEvent(prevTime, prevEv);
-        const nextVel = this.velocityAtEvent(nextTime, nextEv);
+        const prevVel = this.localVelocityAtEvent(prevTime, prevEv);
+        const nextVel = this.localVelocityAtEvent(nextTime, nextEv);
 
         // Compute the spline (that takes a time between 0 and 1), the time remapping, and appropriate velocities.
         const spline = this.getSpline(prevTime, prevPos, prevVel, nextTime, nextPos, nextVel);

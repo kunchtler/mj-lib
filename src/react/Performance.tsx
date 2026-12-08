@@ -41,8 +41,10 @@ export function Wrapper({
     const model = performanceDescriptionToModel(description, description, errorLogger);
     errorLogger.printErrorsInConsole();
 
-    // const x = model!.jugglers.getSurely("Kylian").leftHand.timeline.toArray();
-    // console.log(JSON.stringify(x));
+    const x = model!.jugglers.getSurely("Ja").leftHand.timeline.getElementByKey(0.21);
+    const y = model!.jugglers.getSurely("Ja").leftHand.localVelocityAtEvent(0.21, x!);
+
+    console.log(JSON.stringify(y));
     // console.log(x.positionAtTime(0.8));
     // const x = model!.jugglers.get("Kylian")!.hands[1];
     // console.log(x.localPositionAndRotationAtTime(0.9));
@@ -134,7 +136,6 @@ export function Performance({
     // Chenge the clock's range when there is a new model.
     useEffect(() => {
         let [lowerBound, upperBound] = model.patternTimeBounds();
-        console.log(lowerBound, upperBound);
         if (lowerBound === null || upperBound === null) {
             // Put arbitrary time bounds since the model has no events.
             lowerBound = 0;
@@ -364,7 +365,9 @@ function Juggler({
                         juggler.bodyMesh = node;
                     }) //TODO : Not needed anymore, remove ?
                 }
-            />
+            >
+                <axesHelper args={[1.0]} position={[0, 0.01, 0]} />
+            </BodyMesh>
             <HandRectMesh
                 {...rightHandMeshInfo}
                 ref={updateMapRef<
@@ -378,7 +381,9 @@ function Juggler({
                 >(jugglersRef, name, (juggler, node) => {
                     juggler.rightHandMesh = node;
                 })}
-            />
+            >
+                <axesHelper args={[0.5]} position={[0, 0.01, 0]} />
+            </HandRectMesh>
             <HandRectMesh
                 {...leftHandMeshInfo}
                 ref={updateMapRef<
@@ -392,7 +397,9 @@ function Juggler({
                 >(jugglersRef, name, (juggler, node) => {
                     juggler.leftHandMesh = node;
                 })}
-            />
+            >
+                <axesHelper args={[0.5]} position={[0, 0.01, 0]} />
+            </HandRectMesh>
         </group>
     );
 }

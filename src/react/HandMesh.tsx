@@ -15,6 +15,7 @@ import {
     DEFAULT_CUBE_HAND_COLOR
 } from "../constants/miseEnSceneDefaultValues";
 import { Ref } from "react";
+import { ThreeElements } from "@react-three/fiber";
 
 export type HandCircleMeshProps = {
     radius?: number;
@@ -31,8 +32,9 @@ export function HandCircleMesh({
     heightSegments = DEFAULT_CIRCLE_HAND_HEIGHT_SEGMENT,
     color = DEFAULT_CIRCLE_HAND_COLOR,
     visible = DEFAULT_HAND_VISIBILITY,
-    ref
-}: HandCircleMeshProps) {
+    ref,
+    ...props
+}: HandCircleMeshProps & ThreeElements["mesh"]) {
     return (
         <mesh
             geometry={createCircleHandGeometry({
@@ -43,6 +45,7 @@ export function HandCircleMesh({
             material={createHandMaterial({ color })}
             visible={visible}
             ref={ref}
+            {...props}
         />
     );
 }
@@ -63,13 +66,14 @@ export function HandRectMesh({
     depth = DEFAULT_CUBE_HAND_DEPTH,
     color = DEFAULT_CUBE_HAND_COLOR,
     visible = DEFAULT_HAND_VISIBILITY,
-    ref
-}: HandRectMeshProps) {
+    ref,
+    ...props
+}: HandRectMeshProps & ThreeElements["mesh"]) {
     const geometry = createRectHandGeometry({
         length,
         width,
         depth
     });
     const material = createHandMaterial({ color });
-    return <mesh geometry={geometry} material={material} visible={visible} ref={ref} />;
+    return <mesh geometry={geometry} material={material} visible={visible} ref={ref} {...props} />;
 }

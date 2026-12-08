@@ -11,6 +11,7 @@ import {
     DEFAULT_CUBE_BODY_WIDTH
 } from "../constants/miseEnSceneDefaultValues";
 import { Ref } from "react";
+import { ThreeElements } from "@react-three/fiber";
 
 export type BodyMeshProps = {
     height?: number;
@@ -29,14 +30,16 @@ export function BodyMesh({
     depth = DEFAULT_CUBE_BODY_DEPTH,
     color = DEFAULT_CUBE_BODY_COLOR,
     visible = DEFAULT_CUBE_BODY_VISIBILITY,
-    ref
-}: BodyMeshProps) {
+    ref,
+    ...props
+}: BodyMeshProps & ThreeElements["mesh"]) {
     return (
         <mesh
             geometry={createBodyGeometry({ height, width, depth })}
             material={createBodyMaterial({ color })}
             visible={visible}
             ref={ref}
+            {...props}
         />
     );
 }
