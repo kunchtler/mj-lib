@@ -41,10 +41,10 @@ export function Wrapper({
     const model = performanceDescriptionToModel(description, description, errorLogger);
     errorLogger.printErrorsInConsole();
 
-    const x = model!.jugglers.getSurely("Ja").leftHand.timeline.getElementByKey(0.21);
-    const y = model!.jugglers.getSurely("Ja").leftHand.localVelocityAtEvent(0.21, x!);
+    // const x = model!.jugglers.getSurely("Ja").leftHand.timeline.getElementByKey(0.21);
+    // const y = model!.jugglers.getSurely("Ja").leftHand.localVelocityAtEvent(0.21, x!);
 
-    console.log(JSON.stringify(y));
+    // console.log(JSON.stringify(y));
     // console.log(x.positionAtTime(0.8));
     // const x = model!.jugglers.get("Kylian")!.hands[1];
     // console.log(x.localPositionAndRotationAtTime(0.9));

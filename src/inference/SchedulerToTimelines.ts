@@ -100,10 +100,10 @@ function addEventsToCreateHeldState(
     // - transition starts some time after t1.
     // - leaves some time before t2.
     // - doesn't take more than 0.3 to perform ball movements in hand.
-    // const t1 = startTime + Math.min(0.2, (1 / 5) * (endTime - startTime));
-    // const t2 = t1 + Math.min(0.3, (3 / 5) * (endTime - startTime));
-    const t1 = Math.max(endTime - 0.3, startTime);
-    const t2 = endTime;
+    const t1 = startTime + Math.min(0.2, (1 / 5) * (endTime - startTime));
+    const t2 = t1 + Math.min(0.3, (3 / 5) * (endTime - t1));
+    // const t1 = Math.max(endTime - 0.3, startTime);
+    // const t2 = endTime;
     for (let handIdx = 0; handIdx < 2; handIdx++) {
         for (let spotIdx = 0; spotIdx < trueSpots[handIdx].length; spotIdx++) {
             for (const ball of trueSpots[handIdx][spotIdx]) {
@@ -113,7 +113,6 @@ function addEventsToCreateHeldState(
                 if (prevBallEv.location.type !== "held") {
                     console.error("Shouldn't happen");
                     throw Error("Shouldn't happen.");
-                    continue;
                 }
                 // TODO : Move to a filter at the end ?
                 // The ball is already in the right place, and is not moving.
@@ -282,6 +281,58 @@ export function createModelTimelines({
             // - during the dwell time, the post catch -> pre toss
             //
 
+            if (ev.catches !== undefined) {
+                // Make sure balls are in the correct hand pos to perform catches.
+                const truePreCatchHandSpots: [string[][], string[][]] = [
+                    tossOrderToTrueSpots(ev.catches.preHandState[0]),
+                    tossOrderToTrueSpots(ev.catches.preHandState[1])
+                ];
+                addEventsToCreateHeldState(
+                    getPrevHandTime(jugglerTimeline) ?? evTime - HAND_MAX_TIME_FOR_ACTION,
+                    evTime,
+                    truePreCatchHandSpots,
+                    ballTimelines
+                );
+
+                // Add the catches to the timeline.
+                for (const cat of ev.catches.info) {
+                    // Catches happen exactly on beat.
+                    // Sanity check
+                    const ballSpot = convertSpot(
+                        cat.to.spotIdx,
+                        ev.catches.preHandState[cat.to.handIdx].length
+                    );
+                    if (
+                        findBallIdx(
+                            tossOrderToTrueSpots(ev.catches.postHandState[cat.to.handIdx]),
+                            cat.ballID
+                        ) !== ballSpot
+                    ) {
+                        console.error("Shouldn't happen.");
+                        throw Error("Shouldn't happen.");
+                    }
+                    // The ball is caught in its new hand, and should remain there.
+                    ballTimelines.get(cat.ballID)?.addEvent(evTime, {
+                        location: {
+                            type: "held",
+                            jugglerName: cat.to.juggler,
+                            rightHand: cat.to.handIdx === 1,
+                            spotIdx: ballSpot
+                        },
+                        transition: { type: "keep" },
+                        sound: soundDescriptionToInstance(
+                            ballIDToSound.get(cat.ballID)?.soundOnCatch
+                        )
+                    });
+                    // The juggler's hand moves to the catch spot. TODO : time for the hand to move.
+                    // TODO : Document
+                    jugglerTimelines.get(cat.to.juggler)![cat.to.handIdx].addEvent(evTime, {
+                        type: "catch",
+                        ballID: cat.ballID
+                    });
+                }
+            }
+
             // TODO : In converting real time, NEED TO USE SCORE CONVERTER
             // TODO : Change this to truly have hand exchanges, ... by adding events ?
             // FOR NOW, if we exchange a ball hands, we put it on random table spot and retrieve it later.
@@ -400,9 +451,13 @@ export function createModelTimelines({
 
                 // During that time, make sure the balls are in the correct spots.
                 // Wait for some time after last event to move the ball.
+                // const t1 = startTime + Math.min(0.2, (1 / 5) * (endTime - startTime));
+                // const t2 = t1 + Math.min(0.3, (3 / 5) * (endTime - startTime));
                 addEventsToCreateHeldState(
                     handStartMoveTime,
+                    // + Math.min(0.2, (1 / 5) * (handStartPauseTime - handStartMoveTime)),
                     handStartPauseTime,
+                    // + Math.min(0.3, (3 / 5) * (handStartPauseTime - handStartMoveTime)),
                     truePreHandSpots,
                     ballTimelines
                 );
@@ -434,7 +489,6 @@ export function createModelTimelines({
                         if (tableID === undefined) {
                             console.error("Shouldn't happen");
                             throw Error("Shouldn't happen.");
-                            continue;
                         }
                         ballStartEv = {
                             location: {
@@ -502,58 +556,6 @@ export function createModelTimelines({
                     // jugglerTimeline[handIdx].addEvent(moveStartTime, {
                     //     type: "swap"
                     // });
-                }
-            }
-
-            if (ev.catches !== undefined) {
-                // Make sure balls are in the correct hand pos to perform catches.
-                const truePreCatchHandSpots: [string[][], string[][]] = [
-                    tossOrderToTrueSpots(ev.catches.preHandState[0]),
-                    tossOrderToTrueSpots(ev.catches.preHandState[1])
-                ];
-                addEventsToCreateHeldState(
-                    getPrevHandTime(jugglerTimeline) ?? evTime - HAND_MAX_TIME_FOR_ACTION,
-                    evTime,
-                    truePreCatchHandSpots,
-                    ballTimelines
-                );
-
-                // Add the catches to the timeline.
-                for (const cat of ev.catches.info) {
-                    // Catches happen exactly on beat.
-                    // Sanity check
-                    const ballSpot = convertSpot(
-                        cat.to.spotIdx,
-                        ev.catches.preHandState[cat.to.handIdx].length
-                    );
-                    if (
-                        findBallIdx(
-                            tossOrderToTrueSpots(ev.catches.postHandState[cat.to.handIdx]),
-                            cat.ballID
-                        ) !== ballSpot
-                    ) {
-                        console.error("Shouldn't happen.");
-                        throw Error("Shouldn't happen.");
-                    }
-                    // The ball is caught in its new hand, and should remain there.
-                    ballTimelines.get(cat.ballID)?.addEvent(evTime, {
-                        location: {
-                            type: "held",
-                            jugglerName: cat.to.juggler,
-                            rightHand: cat.to.handIdx === 1,
-                            spotIdx: ballSpot
-                        },
-                        transition: { type: "keep" },
-                        sound: soundDescriptionToInstance(
-                            ballIDToSound.get(cat.ballID)?.soundOnCatch
-                        )
-                    });
-                    // The juggler's hand moves to the catch spot. TODO : time for the hand to move.
-                    // TODO : Document
-                    jugglerTimelines.get(cat.to.juggler)![cat.to.handIdx].addEvent(evTime, {
-                        type: "catch",
-                        ballID: cat.ballID
-                    });
                 }
             }
 
@@ -634,6 +636,12 @@ export function createModelTimelines({
                 }
             }
         }
+    }
+
+    // POST-PROCESSING ON THE TIMELINES TO ADD/REMOVE/CHANGE EVENTS.
+
+    for (const [ball, timeline] of ballTimelines) {
+        console.log(`${ball}: ${JSON.stringify(timeline.toArray())}`);
     }
 
     // Add rest state to jugglers if needed at the beginning / end.
